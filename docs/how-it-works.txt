@@ -1,0 +1,53 @@
+ECHO TAG - HOW IT WORKS
+(every function is listed in docs/code-index.txt)
+
+ONE RULE: EVERYTHING IS A NOISE
+All noises go through Sound.make() in sound/sound_bus.gd: sound name, place, radius, color, who made it,
+strength, fade time. It does three things with the same numbers:
+1. plays the sound (through a dull "Muffled" bus when walls are in the way)
+2. stores an event, which the shader draws as a ring (at most 32 at once, oldest dropped)
+3. sends the "heard" signal, which the bot listens to
+So what you see is what the bot can hear.
+
+SOUND GOES AROUND WALLS
+sound/sound_field.gd works on the house's half-metre grid. For a source cell it gives every other cell the
+EXTRA distance over a straight line (0 = direct view). It finds the shortest way round wall corners.
+One field takes about 5 ms; a background thread fills them all in while the title screen is up.
+Each event uploads its field to one layer of a texture array. Furniture does not block sound, walls do.
+
+DRAWING
+shaders/echo.gdshader is the only material. There are no lights. For each event it works out the distance to
+the pixel (straight line + extra), checks whether the ring has arrived, and adds ring front + edges + floor
+pattern, fading out. Sound.light_at() is the same formula in script, used for "are you lit up". If you change
+one, change the other. Edges come from UV (metres) and UV2 (face size), set in game/shapes.gd; meshes made
+any other way need kind 6 (round body, outline by viewing angle).
+Kinds: 0 plain, 1 wood, 2 carpet, 3 tile, 4 gravel, 5 puddle, 6 round body, 7 wall.
+
+THE BOT (actors/seeker.gd)
+States: COUNT, PATROL, INVESTIGATE, SEARCH, CHASE, STUNNED (also used for wheezing).
+- hear(): noise reaches it if the path distance is within the ring radius. It reacts when the ring would
+  arrive plus 0.25 s, heading for a blurred guess (blur grows with distance).
+- can_see(): the hider must be lit (0.25 or more), within about 63 degrees of its nose, with a clear ray
+  to head or body. It needs 0.35 s of that before it shouts.
+- It never reads the hider's position except while can_see() is true, and for the tag check at arm's length.
+- It walks on the house's grid (AStarGrid2D), not with physics, so it cannot get stuck.
+
+ROUND (game/round.gd) builds the house, places everyone, runs the clock, decides the winner.
+With demo = true it is the title backdrop: no hider, no ceiling.
+SCREENS (game/main.gd): title, howto, settings, pause, over; "screen" is "" while playing.
+INPUT (ui/controls.gd): all actions and the button names for hints. Pad A/B for menus are in project.godot.
+SETTINGS (ui/settings.gd): settings.cfg next to the exe, or saves/ when run from the project.
+Godot's shader and pipeline caches are off in project.godot so the game does not write them to C:.
+
+SOUNDS: all made by tools/make_sounds.py (no samples). Names ending in * pick a random numbered take.
+
+TESTS
+godot --headless --fixed-fps 60 --path . res://tests/tests.tscn -- --test
+  add "sim" at the end to also play whole rounds with fake players (balance numbers)
+Screenshots into tests/out, on the hidden desktop:
+python -I D:/AI/scratch/tmp/gquiet.py D:/AI/echo-tag --audio-driver Dummy --resolution 1600x900 res://tests/capture.tscn -- --test
+"--test" means: 5% volume, nothing saved, window left alone. "--test --play" jumps straight into a round
+(used to launch-check the exe).
+
+BUILD: python tools/build_exe.py makes build/Echo Tag.exe (one file).
+tools/setup_project.py was the one-time setup; running it again overwrites project.godot and the build tools.

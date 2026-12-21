@@ -1,0 +1,40 @@
+ECHO TAG - DESIGN
+
+Hide and seek in total darkness. Sound is the only light: every noise sends out a ring that
+draws the room for a moment, for everyone. Funny-tense, never serious horror.
+
+QUESTION THIS FIRST TEST MUST ANSWER
+Is creeping around in the dark tense and funny? The user judges that by playing.
+
+IN THE TEST BUILD (0.1.0, Windows, one player)
+- First person. You hide, one bot seeks. 3-minute round, after a 5-second count.
+- Win: last 3 minutes, or ring all 3 bells. Lose: get tagged.
+- Colors: you blue, seeker orange, bells yellow, glass green, floor toys pink.
+- Creep (tiny ring), walk (small ring), sprint (lights the room and you; breath runs out after 7 seconds,
+  then you wheeze out loud).
+- Floors: carpet half as loud, tile a bit louder, gravel nearly twice as loud, puddles glow twice as long.
+- One bottle: a decoy, or a direct hit that stuns the seeker.
+- Rude noise button: a lure, or just bad manners.
+- Whoopee cushions and rubber ducks on the floor go off under anyone, the seeker too.
+- Anti-camping: stay within about 10 feet for 25 seconds and your stomach growls.
+- The seeker claps now and then (more often late in the round). It rubs its hands first, so you get a warning.
+  A CLAP! mark shows through walls where it came from.
+- After a long chase the seeker has to stop and wheeze. That is your chance to vanish.
+
+LATER (agreed direction, not started)
+- Online play: 1 seeker against 3 to 5 hiders, everyone takes a turn as seeker.
+- Lying with sound: fake footsteps, moving while others are loud.
+- Optional microphone mode: a real laugh lights you up.
+- Phone, VR, finished art.
+
+TUNING KNOBS (where to change the feel)
+- actors/hider.gd: SPEEDS, STEP_RADIUS, STAMINA, GROWL_AFTER
+- actors/seeker.gd: WALK, RUN, EAR, SEE_LIGHT, NOTICE, PUFF; clap timing in _clap()
+- game/house.gd: LOUDNESS, room and furniture lists, bell spots
+- actors/bell.gd: CHIME_EVERY and the chime's ring size
+- sound/sound_bus.gd: SPEED, FADE
+
+KNOWN RISK
+Fake players who already know where the bells are can finish in about 10 to 20 seconds. A person has to
+find them by ear, so real rounds should run longer. If bells turn out too quick, make ringing a hold,
+or use more bells.

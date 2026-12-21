@@ -1,0 +1,5 @@
+.godot/
+build/
+saves/
+tests/out/
+*.tmp
